@@ -4,9 +4,9 @@ This example demonstrates using the agent system to develop a simple motor contr
 
 ## Initial Input
 
-```
+```text
 User Request:
-"I need a motor controller that responds to speed commands over CAN bus. 
+"I need a motor controller that responds to speed commands over CAN bus.
 It should be safe for ASIL-C applications in an agricultural vehicle."
 ```
 
@@ -17,22 +17,22 @@ requirement:
   id: REQ-MOT-001
   type: functional
   criticality: ASIL-C
-  
+
   original_text: |
     Motor controller responds to speed commands over CAN bus
-  
+
   formalized:
     shall_statement: |
       The motor controller shall update PWM output to achieve the commanded 
       speed within 10ms of receiving a valid CAN speed command message.
-    
+
     preconditions:
       - Motor controller is in RUNNING state
       - CAN bus operational
-    
+
     postconditions:
       - PWM duty cycle corresponds to commanded speed ±2%
-  
+
   quantification:
     timing:
       response_time_max_ms: 10
@@ -42,15 +42,15 @@ requirement:
       max: 6000
       unit: RPM
     tolerance: 2%
-  
+
   derived_safety_requirements:
     - id: REQ-SAF-001
       shall_statement: |
         Upon CAN communication loss exceeding 100ms, the motor controller 
         shall transition to safe state (motor stopped, brake engaged) 
         within 200ms.
-    
-    - id: REQ-SAF-002  
+
+    - id: REQ-SAF-002
       shall_statement: |
         The motor controller shall reject commands outside [0, 6000] RPM 
         without changing motor state.
@@ -68,21 +68,21 @@ architecture:
     id: COMP-MOT-001
     name: MotorController
     criticality: ASIL-C
-    
+
     state_machine:
       initial_state: INIT
       states:
         - name: INIT
           type: normal
         - name: IDLE
-          type: normal  
+          type: normal
         - name: RUNNING
           type: normal
         - name: SAFE_STOP
           type: safe
         - name: FAULT
           type: error
-      
+
       transitions:
         - from: INIT
           to: IDLE
@@ -99,7 +99,7 @@ architecture:
         - from: ANY
           to: FAULT
           trigger: fault_detected
-    
+
     interfaces:
       provided:
         - name: IMotorControl
@@ -122,23 +122,23 @@ TEST_F(MotorControllerTest, SetSpeed_ValidCommand_UpdatesPWM) {
     // Arrange
     controller.initialize();
     controller.start();
-    
+
     // Act
     auto result = controller.setSpeed(3000);
-    
+
     // Assert
     EXPECT_TRUE(result.isOk());
     EXPECT_NEAR(controller.currentPWMDuty(), 50, 1); // 50% for 3000 RPM
 }
 
 TEST_F(MotorControllerTest, SetSpeed_AboveMax_Rejected) {
-    // Arrange  
+    // Arrange
     controller.initialize();
     controller.start();
-    
+
     // Act
     auto result = controller.setSpeed(7000); // Above 6000 max
-    
+
     // Assert
     EXPECT_TRUE(result.isError());
     EXPECT_EQ(result.error(), MotorError::INVALID_SPEED);
@@ -149,11 +149,11 @@ TEST_F(MotorControllerTest, CANTimeout_TransitionsToSafeStop) {
     controller.initialize();
     controller.start();
     controller.setSpeed(3000);
-    
+
     // Act - Simulate CAN timeout
     advanceTime(101); // 101ms > 100ms timeout
     controller.tick();
-    
+
     // Assert
     EXPECT_EQ(controller.state(), State::SAFE_STOP);
     EXPECT_EQ(controller.currentPWMDuty(), 0);
@@ -185,7 +185,7 @@ class MotorController final {
 public:
     Result<void, MotorError> setSpeed(int32_t speed_rpm) {
         Result<void, MotorError> result;
-        
+
         // Precondition: validate input range
         if ((speed_rpm < 0) || (speed_rpm > MAX_RPM)) {
             result = Result<void, MotorError>::error(MotorError::INVALID_SPEED);
@@ -199,10 +199,10 @@ public:
             updatePWM();
             result = Result<void, MotorError>::ok({});
         }
-        
+
         return result;
     }
-    
+
     void tick() {
         // Check CAN timeout
         if (m_state == State::RUNNING) {
@@ -216,10 +216,10 @@ public:
 private:
     static constexpr int32_t MAX_RPM{6000};
     static constexpr uint32_t CAN_TIMEOUT_MS{100U};
-    
+
     State m_state{State::INIT};
     int32_t m_targetSpeed{0};
-    
+
     void transitionToSafeStop() {
         m_targetSpeed = 0;
         updatePWM();
@@ -244,7 +244,7 @@ misra_compliance:
       violations: 0
 
 dataflow_analysis:
-  issues: []  # No issues found
+  issues: [] # No issues found
 
 complexity_metrics:
   functions:
@@ -377,7 +377,7 @@ release_recommendation:
 pipeline_report:
   component: COMP-MOT-001
   final_decision: conditional_release
-  
+
   layer_summary:
     - layer: 1, status: passed, defects_found: 0
     - layer: 2, status: passed, defects_found: 0
@@ -388,7 +388,7 @@ pipeline_report:
     - layer: 7, status: passed, defects_found: 0
     - layer: 8, status: passed, defects_found: 1 (major)
     - layer: 9, status: passed, defects_found: 0
-  
+
   swiss_cheese_effectiveness:
     # One defect (brake feedback) caught at Layer 8
     # Would have escaped if only earlier layers used
