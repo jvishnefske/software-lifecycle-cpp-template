@@ -120,7 +120,7 @@ Each layer has independent "holes" (weaknesses), but they are misaligned—defec
 
 ## Files
 
-- `agents/` - Individual agent system prompts
+- `01_requirements_agent.md` ... `09_safety_analysis_agent.md` - Individual agent system prompts, one per layer
 - `orchestrator.md` - Workflow orchestration prompt
-- `artifacts/` - Templates for work products
-- `examples/` - Example usage scenarios
+- `templates.md` - Templates for work products
+- `motor_controller_example.md` - Example usage scenario
