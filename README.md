@@ -19,7 +19,7 @@ cat motor_controller_example.md
 
 ## Swiss Cheese Model Architecture
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │                          DEFECT INTRODUCTION                                │
 └─────────────────────────────────────────────────────────────────────────────┘
@@ -106,17 +106,17 @@ Each layer has independent "holes" (weaknesses), but they are misaligned—defec
 
 ## Agent Overview
 
-| Agent | Primary Function | Catches Defects Related To |
-|-------|------------------|---------------------------|
-| Requirements | Validate & formalize requirements | Ambiguity, incompleteness, conflicts |
-| Architecture | Design safe structure | Coupling, fault propagation, interfaces |
-| TDD Test Author | Write tests before code | Specification gaps, edge cases |
-| Implementation | Write MISRA-compliant code | Coding errors, complexity |
-| Static Analysis | Automated rule checking | MISRA violations, dataflow issues |
-| Formal Verification | Mathematical proofs | Runtime errors, contract violations |
-| Integration Test | System-level testing | Interaction bugs, timing issues |
-| Independent Review | Human-like inspection | Subtle logic errors, assumptions |
-| Safety Analysis | Hazard correlation | Safety requirement gaps |
+| Agent               | Primary Function                  | Catches Defects Related To              |
+| ------------------- | --------------------------------- | --------------------------------------- |
+| Requirements        | Validate & formalize requirements | Ambiguity, incompleteness, conflicts    |
+| Architecture        | Design safe structure             | Coupling, fault propagation, interfaces |
+| TDD Test Author     | Write tests before code           | Specification gaps, edge cases          |
+| Implementation      | Write MISRA-compliant code        | Coding errors, complexity               |
+| Static Analysis     | Automated rule checking           | MISRA violations, dataflow issues       |
+| Formal Verification | Mathematical proofs               | Runtime errors, contract violations     |
+| Integration Test    | System-level testing              | Interaction bugs, timing issues         |
+| Independent Review  | Human-like inspection             | Subtle logic errors, assumptions        |
+| Safety Analysis     | Hazard correlation                | Safety requirement gaps                 |
 
 ## Files
 

@@ -1,0 +1,9 @@
+{
+  "config": {
+    // MD013 (line-length) stays off: these documents are prose, wide tables
+    // and box-drawing diagrams, none of which wrap at a sensible column.
+    // Every other rule is enforced.
+    "MD013": false,
+  },
+  "ignores": ["node_modules/", ".pytest_cache/"],
+}
