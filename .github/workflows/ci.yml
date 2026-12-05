@@ -6,13 +6,103 @@ on:
   pull_request:
     branches: [main]
 
+env:
+  # Pinned so a new release of a checker cannot silently change a merge gate.
+  PYTHON_VERSION: "3.12"
+  NODE_VERSION: "22"
+  PRETTIER_VERSION: 3.6.2
+  ACTIONLINT_VERSION: 1.7.12
+  # Floor measured on this tree: 99.03% of lines in tools/. Ratchet it up as
+  # coverage improves; never down to make a run go green.
+  COVERAGE_FLOOR: 99
+
 jobs:
-  markdown-lint:
+  tests:
+    name: Tests
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
 
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install test dependencies
+        run: pip install -r requirements-dev.txt
+
+      - name: Run tests
+        run: pytest -v
+
+      - name: Check documents in this repository
+        run: python tools/check_docs.py
+
+  coverage:
+    name: Coverage
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install test dependencies
+        run: pip install -r requirements-dev.txt
+
+      - name: Measure line coverage against the floor
+        run: >
+          pytest --cov=tools --cov-report=term-missing
+          --cov-fail-under=${{ env.COVERAGE_FLOOR }}
+
+  format:
+    name: Format
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Install formatters
+        run: |
+          npm install --no-save "prettier@${PRETTIER_VERSION}"
+          pip install -r requirements-dev.txt
+
+      - name: Check Markdown, JSON and YAML formatting
+        run: npx prettier --check "**/*.{md,json,jsonc,yml,yaml}"
+
+      - name: Check Python formatting
+        run: ruff format --check --diff .
+
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
       - name: Lint Markdown files
-        uses: DavidAnson/markdownlint-cli2-action@v18
+        uses: DavidAnson/markdownlint-cli2-action@v25.1.0
         with:
           globs: "**/*.md"
+
+      - name: Install linters
+        run: pip install -r requirements-dev.txt
+
+      - name: Lint Python
+        run: ruff check --output-format=github .
+
+      - name: Lint workflows
+        run: |
+          curl -sSfL --proto '=https' --tlsv1.2 \
+            "https://github.com/rhysd/actionlint/releases/download/v${ACTIONLINT_VERSION}/actionlint_${ACTIONLINT_VERSION}_linux_amd64.tar.gz" \
+            | tar -xz actionlint
+          ./actionlint -color

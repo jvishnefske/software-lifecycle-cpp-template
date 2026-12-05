@@ -124,3 +124,4 @@ Each layer has independent "holes" (weaknesses), but they are misaligned—defec
 - `orchestrator.md` - Workflow orchestration prompt
 - `templates.md` - Templates for work products
 - `motor_controller_example.md` - Example usage scenario
+- `tools/check_docs.py` - Structural checks for the documents above
