@@ -16,3 +16,17 @@ jobs:
         uses: DavidAnson/markdownlint-cli2-action@v18
         with:
           globs: "**/*.md"
+
+  orchestrator-tests:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      # The test runner skips dot-directories during discovery, so the test
+      # file is named explicitly rather than passing the directory.
+      - name: Test the pipeline orchestrator
+        run: node --test .claude/workflows/misra-pipeline.test.mjs
