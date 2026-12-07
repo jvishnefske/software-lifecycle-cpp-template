@@ -1,0 +1,4 @@
+# Pinned so a new release of a checker cannot silently change a merge gate.
+pytest==9.2.0
+pytest-cov==7.1.0
+ruff==0.15.14

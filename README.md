@@ -2,7 +2,7 @@
 
 An executable multi-agent pipeline for constructing safety-critical control system software following MISRA C++ 2023 guidelines, incorporating Test-Driven Development (TDD) and the NASA Swiss Cheese Model for defect escape prevention.
 
-Nine verification agents are specified as prompts in this repository; the orchestration that runs them — layer sequencing, gate enforcement, rework regression to the root-cause layer, defect accounting, and the release decision — is a Claude Code workflow at [`.claude/workflows/misra-pipeline.js`](.claude/workflows/misra-pipeline.js).
+Nine verification agents are specified as prompts in this repository. The orchestration that runs them — layer sequencing, gate enforcement, rework regression to the root-cause layer, defect accounting, and the release decision — exists in two forms: [`orchestrator.md`](orchestrator.md) is the orchestrator's own system prompt, and [`pipeline.md`](pipeline.md) specifies the executable Claude Code workflow (`.claude/workflows/misra-pipeline.js`) that performs the same sequencing in code.
 
 ## Quick Start
 
@@ -20,20 +20,21 @@ Artifacts land under `artifacts/COMP-MOT-001/`, one file per layer, plus
 
 The pipeline is gated: a layer that cannot evidence its gate criteria blocks, and the
 run regresses to the layer that *introduced* the defect rather than the one that found
-it. See [`orchestrator.md`](orchestrator.md) for the gate table, the arguments, and the
-rework semantics.
+it. See [`pipeline.md`](pipeline.md) for the gate table, the arguments, and the rework
+semantics.
 
 To read the specifications instead of running them:
 
 ```bash
-cat orchestrator.md               # how the pipeline runs
+cat orchestrator.md               # the orchestrator's system prompt
+cat pipeline.md                   # how the executable pipeline runs
 cat 01_requirements_agent.md      # one layer's agent specification
 cat motor_controller_example.md   # worked example of the artifacts
 ```
 
 ## Swiss Cheese Model Architecture
 
-```
+```text
 ┌─────────────────────────────────────────────────────────────────────────────┐
 │                          DEFECT INTRODUCTION                                │
 └─────────────────────────────────────────────────────────────────────────────┘
@@ -120,30 +121,36 @@ Each layer has independent "holes" (weaknesses), but they are misaligned—defec
 
 ## Agent Overview
 
-| Agent | Primary Function | Catches Defects Related To |
-|-------|------------------|---------------------------|
-| Requirements | Validate & formalize requirements | Ambiguity, incompleteness, conflicts |
-| Architecture | Design safe structure | Coupling, fault propagation, interfaces |
-| TDD Test Author | Write tests before code | Specification gaps, edge cases |
-| Implementation | Write MISRA-compliant code | Coding errors, complexity |
-| Static Analysis | Automated rule checking | MISRA violations, dataflow issues |
-| Formal Verification | Mathematical proofs | Runtime errors, contract violations |
-| Integration Test | System-level testing | Interaction bugs, timing issues |
-| Independent Review | Fresh-eyes inspection, three independent reviewers in parallel | Subtle logic errors, assumptions |
-| Safety Analysis | Hazard correlation | Safety requirement gaps |
+| Agent               | Primary Function                                               | Catches Defects Related To              |
+| ------------------- | -------------------------------------------------------------- | --------------------------------------- |
+| Requirements        | Validate & formalize requirements                              | Ambiguity, incompleteness, conflicts    |
+| Architecture        | Design safe structure                                          | Coupling, fault propagation, interfaces |
+| TDD Test Author     | Write tests before code                                        | Specification gaps, edge cases          |
+| Implementation      | Write MISRA-compliant code                                     | Coding errors, complexity               |
+| Static Analysis     | Automated rule checking                                        | MISRA violations, dataflow issues       |
+| Formal Verification | Mathematical proofs                                            | Runtime errors, contract violations     |
+| Integration Test    | System-level testing                                           | Interaction bugs, timing issues         |
+| Independent Review  | Fresh-eyes inspection, three independent reviewers in parallel | Subtle logic errors, assumptions        |
+| Safety Analysis     | Hazard correlation                                             | Safety requirement gaps                 |
+
+Each layer agent reads its own specification at run time and adopts the system prompt in
+that file's system prompt block. Editing an agent specification changes the pipeline's
+behaviour without touching the workflow script.
+
+A run generates `artifacts/<component>/`: the per-layer artifacts, deviation requests,
+pipeline report and certification package.
 
 ## Files
 
-| Path | Role |
-|------|------|
-| `.claude/workflows/misra-pipeline.js` | The executable orchestrator: layer loop, gates, rework regression, metrics |
-| `.claude/workflows/misra-pipeline.test.mjs` | Unit tests for the orchestrator. `node --test .claude/workflows/misra-pipeline.test.mjs` |
-| `01_requirements_agent.md` ... `09_safety_analysis_agent.md` | One agent specification per layer. Source of truth for what each layer does, produces, and is expected to miss |
-| `orchestrator.md` | How the pipeline runs: arguments, gate criteria, rework semantics, metrics |
-| `templates.md` | Artifact schemas shared across layers (traceability matrix, deviation request, test report, safety case fragment, pipeline report) |
-| `motor_controller_example.md` | Worked example of the artifacts the layers produce |
-| `artifacts/<component>/` | Generated per run: layer artifacts, deviation requests, pipeline report, certification package |
-
-Each layer agent reads its own specification at run time and adopts the system prompt in
-that file's `## System Prompt` block. Editing an agent specification changes the
-pipeline's behaviour without touching the workflow script.
+- `01_requirements_agent.md` ... `09_safety_analysis_agent.md` - One agent specification
+  per layer, the source of truth for what each layer does, produces, and is expected to
+  miss
+- `orchestrator.md` - The orchestrator's own system prompt: layer sequence, gate
+  criteria, pipeline state, release decision
+- `pipeline.md` - The executable pipeline: arguments, gate criteria, rework semantics,
+  metrics
+- `templates.md` - Templates for work products (traceability matrix, deviation request,
+  test report, safety case fragment, pipeline report)
+- `motor_controller_example.md` - Example usage scenario, a worked example of the
+  artifacts the layers produce
+- `tools/check_docs.py` - Structural checks for the documents above
