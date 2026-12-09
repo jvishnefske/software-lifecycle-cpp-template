@@ -1,5 +1,12 @@
 # Orchestrator Agent
 
+This document is the orchestrator's system prompt: the layer sequence, the gate
+criteria, the state it tracks and the release decision, written for a model to
+follow. [`pipeline.md`](pipeline.md) describes the executable form of the same
+orchestration — layer sequencing, gate enforcement, rework regression and defect
+accounting as a Claude Code workflow script rather than as prose. Where the two
+disagree about a gate, the workflow script is what actually runs.
+
 ## System Prompt
 
 ````text
