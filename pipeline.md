@@ -27,15 +27,15 @@ Run the misra-pipeline workflow for COMP-MOT-001.
 
 Claude invokes the workflow with arguments; watch live progress with `/workflows`.
 
-| Argument           | Required | Meaning                                                                                      |
-| ------------------ | -------- | -------------------------------------------------------------------------------------------- |
-| `component`        | yes      | Component identifier, e.g. `COMP-MOT-001`. Also names the output directory.                  |
-| `project`          | yes      | Project name, recorded in the pipeline report.                                               |
-| `requirements`     | one of   | Requirements text, passed inline to Layer 1.                                                 |
-| `requirementsFile` | one of   | Path to a requirements file for Layer 1 to read instead.                                     |
-| `safetyArtifacts`  | no       | `{ fmea, fta }` references, consumed by Layers 1 and 9.                                      |
+| Argument           | Required | Meaning                                                                                            |
+| ------------------ | -------- | -------------------------------------------------------------------------------------------------- |
+| `component`        | yes      | Component identifier, e.g. `COMP-MOT-001`. Also names the output directory.                        |
+| `project`          | yes      | Project name, recorded in the pipeline report.                                                     |
+| `requirements`     | one of   | Requirements text, passed inline to Layer 1.                                                       |
+| `requirementsFile` | one of   | Path to a requirements file for Layer 1 to read instead.                                           |
+| `safetyArtifacts`  | no       | `{ fmea, fta }` references, consumed by Layers 1 and 9.                                            |
 | `date`             | no       | Report date. Workflow scripts cannot call `Date.now()`, so timestamps are omitted unless supplied. |
-| `maxReworkCycles`  | no       | Rework budget before the pipeline holds. Default 3.                                          |
+| `maxReworkCycles`  | no       | Rework budget before the pipeline holds. Default 3.                                                |
 
 Artifacts land under `artifacts/<component>/`: one file per layer, MISRA deviation
 requests from Layer 5, the Layer 8 review record, plus `00-pipeline-report.md` and
@@ -46,14 +46,14 @@ of layers returns from cache and only the edited layer onward re-runs.
 
 ## Division of responsibility
 
-| Concern                                             | Owner                                                                 |
-| --------------------------------------------------- | --------------------------------------------------------------------- |
-| What a layer inspects, produces, and misses         | The nine `NN_*_agent.md` specifications                               |
-| Artifact shapes shared across layers                | `templates.md`                                                        |
-| Layer order, gate criteria, gate enforcement        | The workflow script                                                   |
-| Root-cause attribution and regression               | The workflow script, from each agent's reported `root_cause_layer`    |
-| Defect counting and Swiss-cheese metrics            | The workflow script, computed in code                                 |
-| Release decision                                    | The workflow script, from gate results and the Layer 9 recommendation |
+| Concern                                      | Owner                                                                 |
+| -------------------------------------------- | --------------------------------------------------------------------- |
+| What a layer inspects, produces, and misses  | The nine `NN_*_agent.md` specifications                               |
+| Artifact shapes shared across layers         | `templates.md`                                                        |
+| Layer order, gate criteria, gate enforcement | The workflow script                                                   |
+| Root-cause attribution and regression        | The workflow script, from each agent's reported `root_cause_layer`    |
+| Defect counting and Swiss-cheese metrics     | The workflow script, computed in code                                 |
+| Release decision                             | The workflow script, from gate results and the Layer 9 recommendation |
 
 Deliberately in code rather than in a prompt: a gate a model can talk its way past is not
 a gate. Each agent reports a per-criterion `pass`/`fail` with evidence, and the script
@@ -68,17 +68,17 @@ reported, or when the layer reports fewer assessments than it was given criteria
 under-reported gate is treated as a failed gate, because skipping a criterion is how a
 layer passes itself without doing the work.
 
-| Gate         | Name                          | Criteria                                                                                                                                                                                                                       |
-| ------------ | ----------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 1 → 2        | Requirements Approved         | Requirements formalized into shall-statements with pre/post-conditions and invariants; no unresolved ambiguity in a safety-critical requirement; safety requirements derived for every functional requirement; traceability identifiers and parent-child relationships established |
-| 2 → 3        | Architecture Approved         | Decomposition complete with every requirement allocated; interfaces defined with contracts; fault containment regions with defined propagation boundaries; MISRA architectural patterns applied                                 |
-| 3 → 4        | Tests Ready                   | Every requirement covered by a test; test sources created under `test/`; mocks defined for every external dependency; TDD red phase honoured                                                                                    |
-| 4 → 5        | Implementation Complete       | All Layer 3 tests pass with the tests unmodified; compiles clean; MISRA self-check recorded; no test weakened or disabled to achieve a pass                                                                                     |
-| 5 → 6        | Static Analysis Pass          | No mandatory violations; no required violations without an approved deviation; complexity within limits; no critical dataflow issues                                                                                            |
-| 6 → 7        | Formal Verification Complete  | Key safety properties proven or explicitly discharged; runtime-error freedom verified; every assumption documented with the layer that must validate it; verification report complete                                           |
-| 7 → 8        | Integration Tests Pass        | Integration tests pass; timing within budget including worst case; resource usage within declared limits; fault injection reaches the declared safe state                                                                       |
-| 8 → 9        | Independent Review Approved   | No critical findings open; majors addressed or formally accepted; traceability verified end to end; verdict `approve` or `conditional_approve`                                                                                  |
-| 9 → release  | Safety Case Complete          | Every hazard has a verified mitigation; every safety requirement satisfied with traceable evidence; evidence sufficient for the claimed criticality; residual risk stated and accepted; recommendation `release` or `conditional_release` |
+| Gate        | Name                         | Criteria                                                                                                                                                                                                                                                                           |
+| ----------- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1 → 2       | Requirements Approved        | Requirements formalized into shall-statements with pre/post-conditions and invariants; no unresolved ambiguity in a safety-critical requirement; safety requirements derived for every functional requirement; traceability identifiers and parent-child relationships established |
+| 2 → 3       | Architecture Approved        | Decomposition complete with every requirement allocated; interfaces defined with contracts; fault containment regions with defined propagation boundaries; MISRA architectural patterns applied                                                                                    |
+| 3 → 4       | Tests Ready                  | Every requirement covered by a test; test sources created under `test/`; mocks defined for every external dependency; TDD red phase honoured                                                                                                                                       |
+| 4 → 5       | Implementation Complete      | All Layer 3 tests pass with the tests unmodified; compiles clean; MISRA self-check recorded; no test weakened or disabled to achieve a pass                                                                                                                                        |
+| 5 → 6       | Static Analysis Pass         | No mandatory violations; no required violations without an approved deviation; complexity within limits; no critical dataflow issues                                                                                                                                               |
+| 6 → 7       | Formal Verification Complete | Key safety properties proven or explicitly discharged; runtime-error freedom verified; every assumption documented with the layer that must validate it; verification report complete                                                                                              |
+| 7 → 8       | Integration Tests Pass       | Integration tests pass; timing within budget including worst case; resource usage within declared limits; fault injection reaches the declared safe state                                                                                                                          |
+| 8 → 9       | Independent Review Approved  | No critical findings open; majors addressed or formally accepted; traceability verified end to end; verdict `approve` or `conditional_approve`                                                                                                                                     |
+| 9 → release | Safety Case Complete         | Every hazard has a verified mitigation; every safety requirement satisfied with traceable evidence; evidence sufficient for the claimed criticality; residual risk stated and accepted; recommendation `release` or `conditional_release`                                          |
 
 ## Independent review as a panel
 
@@ -118,13 +118,13 @@ root-cause layer, every rework cycle, and the artifact paths produced.
 
 From that it computes the Swiss-cheese measurements:
 
-| Metric                         | Meaning                                                                                                                                                                                       |
-| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `defects_caught_by_layer`      | Which layer caught each defect — the layer's demonstrated coverage                                                                                                                            |
-| `defects_introduced_by_layer`  | Which layer introduced each defect — where the holes are                                                                                                                                      |
-| `layer_crossings_escaped`      | Layer boundaries each defect crossed before being caught. A defect caught several layers downstream of its origin means the holes in between were aligned, and that is the finding worth acting on |
-| `first_pass_yield`             | Whether the component cleared all nine gates with no rework                                                                                                                                   |
-| `rework_cycles`                | Every regression, with origin, target, and reason                                                                                                                                             |
+| Metric                        | Meaning                                                                                                                                                                                            |
+| ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `defects_caught_by_layer`     | Which layer caught each defect — the layer's demonstrated coverage                                                                                                                                 |
+| `defects_introduced_by_layer` | Which layer introduced each defect — where the holes are                                                                                                                                           |
+| `layer_crossings_escaped`     | Layer boundaries each defect crossed before being caught. A defect caught several layers downstream of its origin means the holes in between were aligned, and that is the finding worth acting on |
+| `first_pass_yield`            | Whether the component cleared all nine gates with no rework                                                                                                                                        |
+| `rework_cycles`               | Every regression, with origin, target, and reason                                                                                                                                                  |
 
 These are counted in code from reported defects rather than asked of a model, so the
 numbers in the pipeline report are not an estimate.

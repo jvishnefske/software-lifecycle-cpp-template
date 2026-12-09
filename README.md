@@ -19,7 +19,7 @@ Artifacts land under `artifacts/COMP-MOT-001/`, one file per layer, plus
 `00-pipeline-report.md` and `00-certification-package.md`.
 
 The pipeline is gated: a layer that cannot evidence its gate criteria blocks, and the
-run regresses to the layer that *introduced* the defect rather than the one that found
+run regresses to the layer that _introduced_ the defect rather than the one that found
 it. See [`pipeline.md`](pipeline.md) for the gate table, the arguments, and the rework
 semantics.
 
